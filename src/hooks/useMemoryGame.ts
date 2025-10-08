@@ -36,7 +36,6 @@ export function useMemoryGame(cards: Card[]) {
 
   const { location } = useRouterState();
 
-  console.log("location", location);
   useEffect(() => {
     if (gameState === "started") {
       intervalRef.current = window.setInterval(() => {
@@ -58,6 +57,7 @@ export function useMemoryGame(cards: Card[]) {
     } else if (location.pathname !== "/game" && gameState === "started") {
       setGameState("paused");
     }
+    // Don't change state if game is won
     // 1.
   }, [location.pathname, gameState, setGameState]);
 
@@ -94,9 +94,9 @@ export function useMemoryGame(cards: Card[]) {
           addMatched([first, second]);
 
           if (newMatched.length === cards.length) {
+            setGameState("won");
             setScores([...scores, { name: user!, time }]);
             setWinModalOpen(true);
-            setGameState("won");
           }
         }
 
@@ -109,7 +109,9 @@ export function useMemoryGame(cards: Card[]) {
 
   const handleShowScores = () => {
     navigate({ to: "/game/scores" });
-    setGameState("paused");
+    if (gameState !== "won") {
+      setGameState("paused");
+    }
   };
 
   return {
